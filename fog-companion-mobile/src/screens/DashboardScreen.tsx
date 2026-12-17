@@ -14,12 +14,14 @@ interface DashboardScreenProps {
   profile: DriverProfile;
   t: TranslationStrings;
   onReset: () => void;
+  onStartLocation: () => void;
 }
 
 export default function DashboardScreen({
   profile,
   t,
   onReset,
+  onStartLocation,
 }: DashboardScreenProps) {
   return (
     <View style={styles.container}>
@@ -45,12 +47,17 @@ export default function DashboardScreen({
         </Text>
       )}
 
-      <Text style={styles.info}>
-        {t.OnboardMessage}
-      </Text>
+      <Text style={styles.info}>{t.OnboardMessage}</Text>
 
       <TouchableOpacity
-        style={styles.button}
+        style={styles.primaryButton}
+        onPress={onStartLocation}
+      >
+        <Text style={styles.buttonText}>{t.location}</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.secondaryButton}
         onPress={() =>
           Alert.alert(t.resetTitle, t.resetMessage, [
             { text: t.cancel, style: "cancel" },
@@ -62,7 +69,7 @@ export default function DashboardScreen({
           ])
         }
       >
-        <Text style={styles.buttonText}>{t.edit}</Text>
+        <Text style={styles.secondaryButtonText}>{t.edit}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -100,16 +107,24 @@ const styles = StyleSheet.create({
     marginTop: 24,
     lineHeight: 22,
   },
-  button: {
+  primaryButton: {
+    backgroundColor: "#2563eb",
     padding: 16,
-    backgroundColor: "#0c64cf",
-    borderRadius: 8,
-    marginTop: 28,
+    borderRadius: 10,
+    marginTop: 24,
+  },
+  secondaryButton: {
+    padding: 16,
+    marginTop: 12,
   },
   buttonText: {
-    fontSize: 17,
+    color: "#fff",
+    fontSize: 16,
     fontWeight: "600",
     textAlign: "center",
-    color:"white"
+  },
+  secondaryButtonText: {
+    fontSize: 16,
+    textAlign: "center",
   },
 });

@@ -1,21 +1,17 @@
 import React, { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  StyleSheet,
-} from "react-native";
+import { ActivityIndicator, Alert, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { Language, DriverProfile } from "./src/types/driver";
 import { translations } from "./src/i18n/translations";
 import { profileService } from "./src/services/profileService";
 
-
 import LanguageScreen from "./src/screens/LanguageScreen";
 import OnboardingScreen from "./src/screens/OnboardingScreen";
 import DashboardScreen from "./src/screens/DashboardScreen";
+import LocationScreen from "./src/screens/LocationScreen";
 
-type Screen = "language" | "onboarding" | "dashboard";
+type Screen = "language" | "onboarding" | "dashboard" | "location";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("language");
@@ -48,7 +44,7 @@ export default function App() {
   async function saveProfile(
     name: string,
     emergencyContactName: string,
-    emergencyContactPhone: string
+    emergencyContactPhone: string,
   ) {
     const newProfile: DriverProfile = {
       name: name.trim(),
@@ -99,10 +95,7 @@ export default function App() {
       )}
 
       {screen === "onboarding" && (
-        <OnboardingScreen
-          t={t}
-          onSave={saveProfile}
-        />
+        <OnboardingScreen t={t} onSave={saveProfile} />
       )}
 
       {screen === "dashboard" && profile && (
@@ -110,7 +103,11 @@ export default function App() {
           profile={profile}
           t={t}
           onReset={resetProfile}
+          onStartLocation={() => setScreen("location")}
         />
+      )}
+      {screen === "location" && (
+        <LocationScreen t={t} onBack={() => setScreen("dashboard")} />
       )}
     </SafeAreaView>
   );

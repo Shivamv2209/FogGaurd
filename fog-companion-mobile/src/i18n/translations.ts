@@ -29,6 +29,15 @@ export const translations = {
     OnboardMessage:"Your driver profile is ready. You can now start setting up your journey.",
     emergencyContactLabel: "Emergency contact",
     phoneLabel: "Phone",
+    location: "My Location",
+    startTracking: "Start GPS Tracking",
+    stopTracking: "Stop Tracking",
+    latitude: "Latitude",
+    longitude: "Longitude",
+    accuracy: "GPS Accuracy",
+    waitingLocation: "Waiting for location...",
+    permissionDenied: "Location permission was denied.",
+    locationError: "Unable to get your location. Please try again.",
   },
 
   hi: {
@@ -59,6 +68,15 @@ export const translations = {
     OnboardMessage:"आपकी ड्राइवर प्रोफ़ाइल तैयार है। अब आप अपनी यात्रा सेट अप करना शुरू कर सकते हैं।",
     emergencyContactLabel: "आपातकालीन संपर्क",
     phoneLabel: "फोन",
+    location: "मेरी लोकेशन",
+    startTracking: "GPS ट्रैकिंग शुरू करें",
+    stopTracking: "ट्रैकिंग बंद करें",
+    latitude: "अक्षांश",
+    longitude: "देशांतर",
+    accuracy: "GPS सटीकता",
+    waitingLocation: "लोकेशन की प्रतीक्षा है...",
+    permissionDenied: "लोकेशन की अनुमति नहीं मिली।",
+    locationError: "आपकी लोकेशन प्राप्त नहीं हो सकी। दोबारा कोशिश करें।",
   },
 } satisfies Record<Language, Record<string, string>>;
 
