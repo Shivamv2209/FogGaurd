@@ -35,9 +35,13 @@ export const translations = {
     latitude: "Latitude",
     longitude: "Longitude",
     accuracy: "GPS Accuracy",
-    waitingLocation: "Waiting for location...",
+    waitingLocation: "Start tracking to find your position on the map.",
     permissionDenied: "Location permission was denied.",
     locationError: "Unable to get your location. Please try again.",
+    back:"Back",
+    mapReady:"Ready to show your location",
+    locationActive:"GPS tracking active",
+    locationInactive:"GPS tracking stopped",
   },
 
   hi: {
@@ -74,9 +78,13 @@ export const translations = {
     latitude: "अक्षांश",
     longitude: "देशांतर",
     accuracy: "GPS सटीकता",
-    waitingLocation: "लोकेशन की प्रतीक्षा है...",
+    waitingLocation: "मानचित्र पर अपनी स्थिति देखने के लिए ट्रैकिंग शुरू करें।",
     permissionDenied: "लोकेशन की अनुमति नहीं मिली।",
     locationError: "आपकी लोकेशन प्राप्त नहीं हो सकी। दोबारा कोशिश करें।",
+    back:"वापस जाएँ",
+    mapReady:"आपकी लोकेशन दिखाने के लिए तैयार",
+    locationActive:"GPS ट्रैकिंग चालू है",
+    locationInactive:"GPS ट्रैकिंग बंद है",
   },
 } satisfies Record<Language, Record<string, string>>;
 

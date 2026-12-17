@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from "react";
+
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
+import MapView, { Marker, Region } from "react-native-maps";
+import * as Location from "expo-location";
 
-import type * as Location from "expo-location";
 import type { TranslationStrings } from "../i18n/translations";
-
 import {
   requestLocationPermission,
   getCurrentLocation,
@@ -31,104 +31,168 @@ export default function LocationScreen({
 
   const [tracking, setTracking] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const mapRef = useRef<MapView | null>(null);
+  const subscriptionRef =
+    useRef<Location.LocationSubscription | null>(null);
+
+  useEffect(() => {
+    return () => {
+      subscriptionRef.current?.remove();
+    };
+  }, []);
 
   async function handleStartTracking() {
-    setLoading(true);
+    if (tracking || loading) return;
 
     try {
-      const granted = await requestLocationPermission();
+      setLoading(true);
+      setError("");
 
-      if (!granted) {
-        Alert.alert("Permission", t.permissionDenied);
+      const permissionGranted = await requestLocationPermission();
+
+      if (!permissionGranted) {
+        setError(t.permissionDenied);
         return;
       }
 
       const initialLocation = await getCurrentLocation();
       setCurrentLocation(initialLocation);
 
-      setLoading(false);
-
-      // Start continuous tracking.
       const subscription = await watchLocation((location) => {
         setCurrentLocation(location);
       });
 
+      subscriptionRef.current = subscription;
       setTracking(true);
-
-      // Store the subscription for stopping.
-      setSubscription(subscription);
-    } catch (error) {
-      console.error("GPS tracking error:", error);
-      Alert.alert("GPS Error", t.locationError);
+    } catch (err) {
+      console.error("Location tracking error:", err);
+      setError(t.locationError);
     } finally {
       setLoading(false);
     }
   }
 
-  const [subscription, setSubscription] =
-    useState<Location.LocationSubscription | null>(null);
-
   function handleStopTracking() {
-    subscription?.remove();
-    setSubscription(null);
+    subscriptionRef.current?.remove();
+    subscriptionRef.current = null;
     setTracking(false);
   }
 
-  useEffect(() => {
-    return () => {
-      subscription?.remove();
+  function handleRecenter() {
+    if (!currentLocation) return;
+
+    const region: Region = {
+      latitude: currentLocation.coords.latitude,
+      longitude: currentLocation.coords.longitude,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
     };
-  }, [subscription]);
+
+    mapRef.current?.animateToRegion(region, 500);
+  }
+
+  const region: Region | undefined = currentLocation
+    ? {
+        latitude: currentLocation.coords.latitude,
+        longitude: currentLocation.coords.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }
+    : undefined;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t.location}</Text>
+      <View style={styles.header}>
+        <Pressable onPress={onBack} style={styles.backButton}>
+          <Text style={styles.backText}>‹ {t.back}</Text>
+        </Pressable>
 
-      {currentLocation ? (
-        <View style={styles.locationCard}>
-          <Text style={styles.label}>{t.latitude}</Text>
-          <Text style={styles.value}>
-            {currentLocation.coords.latitude.toFixed(6)}
-          </Text>
+        <Text style={styles.title}>{t.location}</Text>
+      </View>
 
-          <Text style={styles.label}>{t.longitude}</Text>
-          <Text style={styles.value}>
-            {currentLocation.coords.longitude.toFixed(6)}
-          </Text>
+      <View style={styles.mapContainer}>
+        {region ? (
+          <MapView
+            ref={mapRef}
+            style={styles.map}
+            initialRegion={region}
+            showsUserLocation={tracking}
+            showsMyLocationButton={false}
+            showsCompass
+            showsScale
+          >
+            {!tracking && currentLocation && (
+              <Marker
+                coordinate={{
+                  latitude: currentLocation.coords.latitude,
+                  longitude: currentLocation.coords.longitude,
+                }}
+                title="Last known location"
+              />
+            )}
+          </MapView>
+        ) : (
+          <View style={styles.emptyMap}>
+            {loading ? (
+              <ActivityIndicator size="large" />
+            ) : (
+              <>
+                <Text style={styles.emptyTitle}>
+                  {t.mapReady}
+                </Text>
+                <Text style={styles.emptySubtitle}>
+                  {t.waitingLocation}
+                </Text>
+              </>
+            )}
+          </View>
+        )}
 
-          <Text style={styles.label}>{t.accuracy}</Text>
-          <Text style={styles.value}>
-            {currentLocation.coords.accuracy != null
-              ? `±${currentLocation.coords.accuracy.toFixed(1)} m`
-              : "Unavailable"}
+        {currentLocation && (
+          <Pressable
+            style={styles.recenterButton}
+            onPress={handleRecenter}
+          >
+            <Text style={styles.recenterText}>◎</Text>
+          </Pressable>
+        )}
+
+        <View style={styles.statusCard}>
+          <View
+            style={[
+              styles.statusDot,
+              { backgroundColor: tracking ? "#16A34A" : "#9CA3AF" },
+            ]}
+          />
+          <Text style={styles.statusText}>
+            {tracking ? t.locationActive : t.locationInactive}
           </Text>
         </View>
-      ) : (
-        <Text style={styles.waiting}>{t.waitingLocation}</Text>
-      )}
+      </View>
 
-      {loading && <ActivityIndicator size="large" />}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {!tracking ? (
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleStartTracking}
+      <View style={styles.controls}>
+        <Pressable
+          style={[
+            styles.trackingButton,
+            tracking && styles.stopButton,
+            loading && styles.disabledButton,
+          ]}
+          onPress={tracking ? handleStopTracking : handleStartTracking}
           disabled={loading}
         >
-          <Text style={styles.buttonText}>{t.startTracking}</Text>
-        </TouchableOpacity>
-      ) : (
-        <TouchableOpacity
-          style={styles.stopButton}
-          onPress={handleStopTracking}
-        >
-          <Text style={styles.buttonText}>{t.stopTracking}</Text>
-        </TouchableOpacity>
-      )}
-
-      <TouchableOpacity style={styles.backButton} onPress={onBack}>
-        <Text style={styles.backText}>Back</Text>
-      </TouchableOpacity>
+          {loading ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.trackingButtonText}>
+              {tracking ? t.stopTracking : t.startTracking}
+            </Text>
+          )}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -136,57 +200,116 @@ export default function LocationScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    padding: 24,
+    backgroundColor: "#F8FAFC",
   },
-  title: {
-    fontSize: 26,
-    fontWeight: "700",
-    marginBottom: 24,
-  },
-  locationCard: {
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    marginBottom: 24,
-  },
-  label: {
-    fontSize: 14,
-    color: "#666",
-    marginTop: 12,
-  },
-  value: {
-    fontSize: 18,
-    fontWeight: "600",
-    marginTop: 4,
-  },
-  waiting: {
-    fontSize: 16,
-    marginBottom: 24,
-  },
-  button: {
-    backgroundColor: "#2563eb",
-    padding: 16,
-    borderRadius: 10,
-  },
-  stopButton: {
-    backgroundColor: "#dc2626",
-    padding: 16,
-    borderRadius: 10,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
+  header: {
+    height: 58,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    backgroundColor: "#FFFFFF",
   },
   backButton: {
-    padding: 16,
-    marginTop: 12,
+    paddingVertical: 8,
+    paddingRight: 16,
   },
   backText: {
-    textAlign: "center",
     fontSize: 16,
+    color: "#2563EB",
+  },
+  title: {
+    fontSize: 19,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  mapContainer: {
+    flex: 1,
+    position: "relative",
+    overflow: "hidden",
+  },
+  map: {
+    flex: 1,
+  },
+  emptyMap: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#E5E7EB",
+    padding: 24,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#1F2937",
+  },
+  emptySubtitle: {
+    marginTop: 8,
+    color: "#4B5563",
+    textAlign: "center",
+  },
+  recenterButton: {
+    position: "absolute",
+    right: 16,
+    bottom: 24,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 4,
+  },
+  recenterText: {
+    fontSize: 30,
+    color: "#2563EB",
+  },
+  statusCard: {
+    position: "absolute",
+    top: 16,
+    left: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    elevation: 3,
+  },
+  statusDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    marginRight: 8,
+  },
+  statusText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#1F2937",
+  },
+  controls: {
+    padding: 16,
+    backgroundColor: "#FFFFFF",
+  },
+  trackingButton: {
+    backgroundColor: "#2563EB",
+    padding: 16,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  stopButton: {
+    backgroundColor: "#DC2626",
+  },
+  disabledButton: {
+    opacity: 0.6,
+  },
+  trackingButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  error: {
+    color: "#DC2626",
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
 });
