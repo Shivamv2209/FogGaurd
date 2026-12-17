@@ -42,6 +42,21 @@ export const translations = {
     mapReady:"Ready to show your location",
     locationActive:"GPS tracking active",
     locationInactive:"GPS tracking stopped",
+    journey:"Plan your journey",
+    journeySubtitle:"Enter where you're travelling from and where you're going.",
+    origin:"Starting point",
+    originPlaceholder:"e.g. Varansai, Uttar Pradesh",
+    destination:"Destination",
+    destinationPlaceholder:"e.g. Ranchi, Jharkhand",
+    startJourney:"Start journey",
+    enterLocations:"Please enter both starting point and destination.",
+    currentLocation:"Current location",
+    detectingLocation:"Detecting your location...",
+    locationUnavailable:"Unable to detect your location.",
+    retryLocation:"Try again",
+    locationReady:"Location detected",
+    endJourney:"End journey",
+    journeyActive:"Journey in progress"
   },
 
   hi: {
@@ -85,6 +100,21 @@ export const translations = {
     mapReady:"आपकी लोकेशन दिखाने के लिए तैयार",
     locationActive:"GPS ट्रैकिंग चालू है",
     locationInactive:"GPS ट्रैकिंग बंद है",
+    journey:"अपनी यात्रा की योजना बनाएँ",
+    journeySubtitle:"अपनी शुरुआत और गंतव्य की जगह दर्ज करें।",
+    origin:"शुरुआती स्थान",
+    originPlaceholder:"जैसे: वाराणसी, उत्तर प्रदेश",
+    destination:"गंतव्य",
+    destinationPlaceholder:"जैसे: रांची, झारखंड",
+    startJourney:"यात्रा शुरू करें",
+    enterLocations:"कृपया शुरुआती स्थान और गंतव्य दोनों दर्ज करें।",
+    currentLocation:"वर्तमान स्थान",
+    detectingLocation:"आपकी लोकेशन पता की जा रही है...",
+    locationUnavailable:"आपकी लोकेशन नहीं मिल सकी।",
+    retryLocation:"दोबारा प्रयास करें",
+    locationReady:"लोकेशन मिल गई",
+    endJourney:"यात्रा समाप्त करें",
+    journeyActive:"यात्रा जारी है"
   },
 } satisfies Record<Language, Record<string, string>>;
 

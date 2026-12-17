@@ -9,9 +9,9 @@ import { profileService } from "./src/services/profileService";
 import LanguageScreen from "./src/screens/LanguageScreen";
 import OnboardingScreen from "./src/screens/OnboardingScreen";
 import DashboardScreen from "./src/screens/DashboardScreen";
-import LocationScreen from "./src/screens/LocationScreen";
+import JourneyScreen from "./src/screens/JourneyScreen";
 
-type Screen = "language" | "onboarding" | "dashboard" | "location";
+type Screen = "language" | "onboarding" | "dashboard" | "journey";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("language");
@@ -103,11 +103,11 @@ export default function App() {
           profile={profile}
           t={t}
           onReset={resetProfile}
-          onStartLocation={() => setScreen("location")}
+          onPlanJourney={() => setScreen("journey")}
         />
       )}
-      {screen === "location" && (
-        <LocationScreen t={t} onBack={() => setScreen("dashboard")} />
+      {screen === "journey" && (
+        <JourneyScreen t={t} onBack={() => setScreen("dashboard")} />
       )}
     </SafeAreaView>
   );

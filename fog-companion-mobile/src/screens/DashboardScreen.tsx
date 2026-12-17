@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Pressable,
 } from "react-native";
 
 import type { DriverProfile } from "../types/driver";
@@ -14,22 +15,20 @@ interface DashboardScreenProps {
   profile: DriverProfile;
   t: TranslationStrings;
   onReset: () => void;
-  onStartLocation: () => void;
+  onPlanJourney: () => void;
 }
 
 export default function DashboardScreen({
   profile,
   t,
   onReset,
-  onStartLocation,
+  onPlanJourney,
 }: DashboardScreenProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{t.dashboard}</Text>
 
-      <Text style={styles.successMessage}>
-        ✓ {t.profileSaved}
-      </Text>
+      <Text style={styles.successMessage}>✓ {t.profileSaved}</Text>
 
       <Text style={styles.subtitle}>
         {t.hello}, {profile.name}!
@@ -48,13 +47,9 @@ export default function DashboardScreen({
       )}
 
       <Text style={styles.info}>{t.OnboardMessage}</Text>
-
-      <TouchableOpacity
-        style={styles.primaryButton}
-        onPress={onStartLocation}
-      >
-        <Text style={styles.buttonText}>{t.location}</Text>
-      </TouchableOpacity>
+      <Pressable style={styles.journeyButton} onPress={onPlanJourney}>
+        <Text style={styles.journeyButtonText}>{t.journey}</Text>
+      </Pressable>
 
       <TouchableOpacity
         style={styles.secondaryButton}
@@ -126,5 +121,17 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     fontSize: 16,
     textAlign: "center",
+  },
+  journeyButton: {
+    backgroundColor: "#2563EB",
+    padding: 15,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 16,
+  },
+  journeyButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
   },
 });
