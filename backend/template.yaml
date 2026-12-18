@@ -1,0 +1,128 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: FogGuard backend API
+
+Globals:
+  Function:
+    Timeout: 10
+
+Resources:
+
+  # Health Check Lambda
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/health.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: health.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Events:
+        HealthCheck:
+          Type: Api
+          Properties:
+            Path: /health
+            Method: get
+
+  # Journey Lambda
+  JourneyFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/journey.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: journey.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+
+      Environment:
+        Variables:
+          JOURNEYS_TABLE: !Ref FogGuardJourneys
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+                - dynamodb:GetItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt FogGuardJourneys.Arn
+
+      Events:
+        CreateJourney:
+          Type: Api
+          Properties:
+            Path: /journeys
+            Method: post
+
+        GetJourney:
+          Type: Api
+          Properties:
+            Path: /journeys/{journeyId}
+            Method: get
+
+        UpdateJourney:
+          Type: Api
+          Properties:
+            Path: /journeys/{journeyId}
+            Method: patch
+
+  # Journey Database
+  FogGuardJourneys:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FogGuardJourneys
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: journeyId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: journeyId
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+
+Outputs:
+
+  ApiBaseUrl:
+    Description: API Gateway base URL
+    Value: !Sub
+      - "https://${ApiId}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
+      - ApiId: !Ref ServerlessRestApi
+
+  HealthEndpoint:
+    Description: Health check endpoint
+    Value: !Sub
+      - "https://${ApiId}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/health"
+      - ApiId: !Ref ServerlessRestApi
+
+  JourneysEndpoint:
+    Description: Journey API endpoint
+    Value: !Sub
+      - "https://${ApiId}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/journeys"
+      - ApiId: !Ref ServerlessRestApi
+
+  JourneyTableName:
+    Description: DynamoDB journey table
+    Value: !Ref FogGuardJourneys
