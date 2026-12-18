@@ -92,7 +92,7 @@ Resources:
   FogGuardJourneys:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: FogGuardJourneys
+      TableName: FogGuardJourneys 
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: journeyId
