@@ -12,8 +12,9 @@
     "axios": ">=1.6.0"
   },
   "scripts": {
-    "test": "mocha tests/unit/"
-  },
+  "build:test": "tsc -p tsconfig.test.json",
+  "test": "npm run build:test && node --test tests/unit/*.test.mjs"
+},
   "devDependencies": {
     "@types/aws-lambda": "^8.10.165",
     "@types/node": "^26.6.12",
