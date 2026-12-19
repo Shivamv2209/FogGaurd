@@ -11,6 +11,7 @@
     "src/services/weatherForecast.services.ts",
     "src/services/weatherMatching.services.ts",
     "src/services/fogRisk.services.ts",
-    "src/services/routeRiskAggregation.services.ts"
+    "src/services/routeRiskAggregation.services.ts",
+    "src/services/fogRiskPipeline.services.ts"
   ]
 }
