@@ -8,7 +8,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
-    "types": ["aws-lambda"]
+    "types": ["aws-lambda","node"]
   },
   "include": ["src/**/*.ts"]
 }
