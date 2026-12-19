@@ -10,6 +10,7 @@
     "src/services/routeSegmentation.services.ts",
     "src/services/weatherForecast.services.ts",
     "src/services/weatherMatching.services.ts",
-    "src/services/fogRisk.services.ts"
+    "src/services/fogRisk.services.ts",
+    "src/services/routeRiskAggregation.services.ts"
   ]
 }
