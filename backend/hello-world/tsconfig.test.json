@@ -12,6 +12,10 @@
     "src/services/weatherMatching.services.ts",
     "src/services/fogRisk.services.ts",
     "src/services/routeRiskAggregation.services.ts",
-    "src/services/fogRiskPipeline.services.ts"
+    "src/services/fogRiskPipeline.services.ts",
+    "src/validators/fogRisk.validator.ts",
+    "src/handlers/fogRisk.ts",
+    "src/services/googleRoutes.services.ts",
+    "src/services/secretsManager.services.ts"
   ]
 }

@@ -8,13 +8,15 @@
   "license": "MIT",
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-secrets-manager": "^3.1194.0",
     "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@googlemaps/polyline-codec": "^1.0.28",
     "axios": ">=1.6.0"
   },
   "scripts": {
-  "build:test": "tsc -p tsconfig.test.json",
-  "test": "npm run build:test && node --test tests/unit/*.test.mjs"
-},
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build:test && node --test tests/unit/*.test.mjs"
+  },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.165",
     "@types/node": "^26.6.12",

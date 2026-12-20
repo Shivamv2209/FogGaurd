@@ -88,6 +88,45 @@ Resources:
             Path: /journeys/{journeyId}
             Method: patch
 
+      # Fog Risk Analysis Lambda
+  FogRiskFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/fogRisk.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: fogRisk.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Environment:
+        Variables:
+          GOOGLE_ROUTES_SECRET_NAME: fogguard/google-routes-api-key
+          GOOGLE_PLACES_SECRET_NAME: fogguard/google-places-api-key
+
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource:
+                - !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:fogguard/google-routes-api-key-*"
+                - !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:fogguard/google-places-api-key-*"
+      Events:
+        AnalyzeFogRisk:
+          Type: Api
+          Properties:
+            Path: /fog-risk/analyze
+            Method: post        
+
   # Journey Database
   FogGuardJourneys:
     Type: AWS::DynamoDB::Table
@@ -126,3 +165,9 @@ Outputs:
   JourneyTableName:
     Description: DynamoDB journey table
     Value: !Ref FogGuardJourneys
+  
+  FogRiskEndpoint:
+    Description: Fog risk analysis endpoint
+    Value: !Sub
+      - "https://${ApiId}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/fog-risk/analyze"
+      - ApiId: !Ref ServerlessRestApi
