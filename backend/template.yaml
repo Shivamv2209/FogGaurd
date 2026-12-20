@@ -178,6 +178,77 @@ Resources:
             Path: /routes/plan
             Method: post
 
+  PlaceAutocompleteFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/placeAutocomplete.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: placeAutocomplete.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Environment:
+        Variables:
+          GOOGLE_PLACES_SECRET_NAME: fogguard/google-places-api-key
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource:
+                - !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:fogguard/google-places-api-key-*"
+      Events:
+        PlaceAutocomplete:
+          Type: Api
+          Properties:
+            Path: /places/autocomplete
+            Method: post
+
+  # Google Place Details
+  PlaceDetailsFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/placeDetails.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: placeDetails.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Environment:
+        Variables:
+          GOOGLE_PLACES_SECRET_NAME: fogguard/google-places-api-key
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource:
+                - !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:fogguard/google-places-api-key-*"
+      Events:
+        PlaceDetails:
+          Type: Api
+          Properties:
+            Path: /places/details
+            Method: post
+
 Outputs:
 
   ApiBaseUrl:
@@ -211,3 +282,12 @@ Outputs:
   RoutePlanEndpoint:
     Description: Route planning and fog analysis endpoint
     Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/routes/plan"
+
+  
+  PlaceAutocompleteEndpoint:
+    Description: Google Places autocomplete endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/places/autocomplete"
+
+  PlaceDetailsEndpoint:
+    Description: Google Place details endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/places/details"

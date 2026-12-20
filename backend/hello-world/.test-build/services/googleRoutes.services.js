@@ -62,7 +62,7 @@ async function getDrivingRoute(input) {
         routingPreference: "TRAFFIC_AWARE",
         departureTime: input.departureTime.toISOString(),
         computeAlternativeRoutes: false,
-        polylineQuality: "HIGH",
+        polylineQuality: "HIGH_QUALITY",
         polylineEncoding: "ENCODED_POLYLINE",
     };
     const response = await fetch(GOOGLE_ROUTES_URL, {
@@ -82,6 +82,11 @@ async function getDrivingRoute(input) {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {
+        const errorBody = await response.text();
+        console.error("Google Routes API error:", {
+            status: response.status,
+            body: errorBody,
+        });
         throw new Error(`Google Routes API request failed with status ${response.status}`);
     }
     const rawResponse = await response.json();

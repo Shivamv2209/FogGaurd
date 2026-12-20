@@ -21,9 +21,10 @@ const secretConfig: Record<
   },
   places: {
     envName: "GOOGLE_PLACES_SECRET_NAME",
-    valueKey: "GOOGLE_MAPS_API_KEY",
+    valueKey: "GOOGLE_PLACES_API_KEY",
   },
 };
+
 
 async function fetchSecret(
   secretName: string,
@@ -35,30 +36,47 @@ async function fetchSecret(
     }),
   );
 
-  if (!response.SecretString) {
+  const secretString = response.SecretString?.trim();
+
+  if (!secretString) {
     throw new Error(`Secret ${secretName} has no SecretString`);
   }
 
-  let parsed: unknown;
+  let secretValue: string;
 
   try {
-    parsed = JSON.parse(response.SecretString);
-  } catch {
-    throw new Error(`Secret ${secretName} is not valid JSON`);
+    const parsed: unknown = JSON.parse(secretString);
+
+    if (typeof parsed === "string") {
+      secretValue = parsed;
+    } else if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      valueKey in parsed &&
+      typeof (parsed as Record<string, unknown>)[valueKey] === "string"
+    ) {
+      secretValue = (
+        parsed as Record<string, string>
+      )[valueKey];
+    } else {
+      throw new Error(`Secret ${secretName} is missing ${valueKey}`);
+    }
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      // Plain-text secret, such as a Google API key.
+      secretValue = secretString;
+    } else {
+      throw error;
+    }
   }
 
-  if (
-    typeof parsed !== "object" ||
-    parsed === null ||
-    !(valueKey in parsed) ||
-    typeof (parsed as Record<string, unknown>)[valueKey] !== "string" ||
-    !(parsed as Record<string, string>)[valueKey].trim()
-  ) {
-    throw new Error(`Secret ${secretName} is missing ${valueKey}`);
+  if (!secretValue.trim()) {
+    throw new Error(`Secret ${secretName} is empty`);
   }
 
-  return (parsed as Record<string, string>)[valueKey];
+  return secretValue.trim();
 }
+
 
 export async function getGoogleApiKey(
   type: GoogleApiKeyType,

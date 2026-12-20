@@ -18,6 +18,9 @@
     "src/services/googleRoutes.services.ts",
     "src/services/secretsManager.services.ts",
     "src/handlers/routePlan.ts",
-    "src/validators/googleRoutes.validator.ts"
+    "src/validators/googleRoutes.validator.ts",
+    "src/handlers/placeAutocomplete.ts",
+    "src/handlers/placeDetails.ts",
+    "src/services/googlePlaces.services.ts"
   ]
 }
