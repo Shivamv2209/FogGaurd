@@ -4,7 +4,7 @@ exports.getDrivingRoute = getDrivingRoute;
 const polyline_codec_1 = require("@googlemaps/polyline-codec");
 const secretsManager_services_js_1 = require("./secretsManager.services.js");
 const GOOGLE_ROUTES_URL = "https://routes.googleapis.com/directions/v2:computeRoutes";
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 8000;
 const isRecord = (value) => typeof value === "object" && value !== null;
 function validateCoordinate(coordinate, label) {
     if (!Number.isFinite(coordinate.latitude) ||

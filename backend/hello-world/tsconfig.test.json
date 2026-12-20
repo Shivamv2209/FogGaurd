@@ -16,6 +16,8 @@
     "src/validators/fogRisk.validator.ts",
     "src/handlers/fogRisk.ts",
     "src/services/googleRoutes.services.ts",
-    "src/services/secretsManager.services.ts"
+    "src/services/secretsManager.services.ts",
+    "src/handlers/routePlan.ts",
+    "src/validators/googleRoutes.validator.ts"
   ]
 }

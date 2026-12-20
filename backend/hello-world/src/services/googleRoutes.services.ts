@@ -9,7 +9,7 @@ import { getGoogleApiKey } from "./secretsManager.services.js";
 const GOOGLE_ROUTES_URL =
   "https://routes.googleapis.com/directions/v2:computeRoutes";
 
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 8000;
 
 export interface GoogleRouteRequest {
   origin: RouteCoordinate;

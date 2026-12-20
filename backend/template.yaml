@@ -141,6 +141,32 @@ Resources:
           KeyType: HASH
       SSESpecification:
         SSEEnabled: true
+  
+  RoutePlanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: hello-world/
+      Handler: src/handlers/routePlan.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Timeout: 28
+      Environment:
+        Variables:
+          GOOGLE_ROUTES_SECRET_NAME: fogguard/google-routes-api-key
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource:
+                - !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:fogguard/google-routes-api-key-*"
+      Events:
+        RoutePlan:
+          Type: Api
+          Properties:
+            Path: /routes/plan
+            Method: post
 
 Outputs:
 
@@ -171,3 +197,7 @@ Outputs:
     Value: !Sub
       - "https://${ApiId}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/fog-risk/analyze"
       - ApiId: !Ref ServerlessRestApi
+
+  RoutePlanEndpoint:
+    Description: Route planning and fog analysis endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/routes/plan"
