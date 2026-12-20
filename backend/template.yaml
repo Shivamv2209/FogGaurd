@@ -250,6 +250,43 @@ Resources:
             Method: post
 
 
+  # Nearby Stopping Places
+  PlacesNearbyFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/placesNearby.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: placesNearby.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Environment:
+        Variables:
+          GOOGLE_PLACES_SECRET_NAME: fogguard/google-places-api-key
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:GetSecretValue
+              Resource:
+                - !Sub "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:fogguard/google-places-api-key-*"
+      Events:
+        PlacesNearby:
+          Type: Api
+          Properties:
+            Path: /places/nearby
+            Method: post
+
+
   # Amazon Polly Speech Function
   SpeechFunction:
     Type: AWS::Serverless::Function
@@ -331,3 +368,7 @@ Outputs:
   SpeechEndpoint:
     Description: Amazon Polly speech synthesis endpoint
     Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/speech/synthesize"
+
+  PlacesNearbyApiUrl:
+    Description: API Gateway endpoint for nearby stopping places
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/places/nearby"

@@ -23,14 +23,19 @@ import {
 import {
   searchPlaces,
   getPlaceDetails,
+  planRoute,
+  findNearbyStoppingPlaces,
   type PlaceSuggestion,
   type PlaceDetails,
-  planRoute,
   type RoutePlanResponse,
   type Coordinates,
   type FogSegment,
 } from "../services/routeApi";
-import { speakJourneySummary, speakAlertTwice } from "../services/voiceAlert";
+import {
+  speakJourneySummary,
+  speakAlertTwice,
+  speakNearbyPlace,
+} from "../services/voiceAlert";
 
 interface JourneyScreenProps {
   t: TranslationStrings;
@@ -290,7 +295,7 @@ export default function JourneyScreen({
     {
       ...firstSection,
       segmentIndex: 999,
-      riskLevel: "moderate" as const,
+      riskLevel: "severe" as const,
       startDistanceMeters: 2000,
       endDistanceMeters: 5000,
     },
@@ -391,7 +396,6 @@ export default function JourneyScreen({
 
     if (routeProgress === null) return;
 
-    // Find the next eligible fog section.
     const upcomingSection = fogRouteSections
       .filter(
         (section) =>
@@ -404,32 +408,60 @@ export default function JourneyScreen({
     if (!upcomingSection) return;
 
     const distanceToFog = upcomingSection.startDistanceMeters - routeProgress;
+    if (distanceToFog > 2500) return;
 
-    // Trigger once when approximately 2.5 km before the fog section.
-    if (distanceToFog <= 2500) {
-      // Mark immediately so subsequent GPS updates cannot repeat it.
-      warnedSegmentsRef.current.add(upcomingSection.segmentIndex);
+    // Mark immediately so subsequent GPS updates cannot repeat the warning.
+    warnedSegmentsRef.current.add(upcomingSection.segmentIndex);
 
-      const risk = upcomingSection.riskLevel;
+    const risk = upcomingSection.riskLevel;
+    const warningMessage =
+      language === "hi"
+        ? `चेतावनी। लगभग ढाई किलोमीटर आगे ${
+            risk === "moderate"
+              ? "मध्यम"
+              : risk === "high"
+                ? "घना"
+                : "बहुत घना"
+          } कोहरा है। कृपया गति धीमी रखें और सावधानी से वाहन चलाएँ।`
+        : `Warning. ${
+            risk === "moderate"
+              ? "Moderate"
+              : risk === "high"
+                ? "High"
+                : "Severe"
+          } fog ahead in approximately 2.5 kilometres. Please slow down and drive carefully.`;
 
-      const warningMessage =
-        language === "hi"
-          ? `चेतावनी। लगभग ढाई किलोमीटर आगे ${
-              risk === "moderate"
-                ? "मध्यम"
-                : risk === "high"
-                  ? "घना"
-                  : "बहुत घना"
-            } कोहरा है। कृपया गति धीमी रखें और सावधानी से वाहन चलाएँ।`
-          : `Warning. ${
-              risk === "moderate"
-                ? "Moderate"
-                : risk === "high"
-                  ? "High"
-                  : "Severe"
-            } fog ahead in approximately 2.5 kilometres. Please slow down and drive carefully.`;
+    void speakAlertTwice(warningMessage, language);
 
-      void speakAlertTwice(warningMessage, language);
+    if (risk === "severe") {
+      void findNearbyStoppingPlaces({
+        latitude: currentLocation.coords.latitude,
+        longitude: currentLocation.coords.longitude,
+      })
+        .then((response) => {
+          const place =
+            response.data.recommendedPlace ?? response.data.places[0];
+
+          if (!place) {
+            console.log("No nearby stopping places found.");
+            return;
+          }
+
+          const distanceText =
+            place.distanceMeters >= 1000
+              ? `${(place.distanceMeters / 1000).toFixed(1)} kilometres`
+              : `${Math.round(place.distanceMeters)} metres`;
+
+          const placeMessage =
+            language === "hi"
+              ? `पास में एक सुझाया गया स्थान ${place.name} है, जो लगभग ${distanceText} दूर है। वहाँ तभी रुकें जब आप सुरक्षित रूप से सड़क से बाहर जा सकें।`
+              : `A suggested nearby place is ${place.name}, approximately ${distanceText} away. Stop there only if you can safely leave the road.`;
+
+          speakNearbyPlace(placeMessage, language);
+        })
+        .catch((err) => {
+          console.error("Nearby places lookup failed:", err);
+        });
     }
   }, [currentLocation, journeyActive, routeData, fogRouteSections, language]);
 

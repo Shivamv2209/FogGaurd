@@ -73,3 +73,14 @@ export function speakAlertTwice(
     repeat: true,
   });
 }
+
+export function speakNearbyPlace(
+  message: string,
+  language: VoiceLanguage
+): void {
+  enqueueSpeech({
+    message,
+    language,
+    repeat: false,
+  });
+}

@@ -43,6 +43,22 @@ export interface PlaceDetails {
   location: Coordinates;
 }
 
+export interface NearbyStoppingPlace {
+  placeId: string;
+  name: string;
+  address: string;
+  location: Coordinates;
+  distanceMeters: number;
+}
+
+export interface NearbyPlacesResponse {
+  message: string;
+  data: {
+    places: NearbyStoppingPlace[];
+    recommendedPlace: NearbyStoppingPlace | null;
+  };
+}
+
 // ---------- API response types ----------
 
 interface ApiResponse<T> {
@@ -141,5 +157,19 @@ export async function planRoute(
   return post<RoutePlanResponse>(
     "/routes/plan",
     request,
+  );
+}
+
+// ---------- Nearby stopping places ----------
+
+export async function findNearbyStoppingPlaces(
+  location: Coordinates,
+): Promise<NearbyPlacesResponse> {
+  return post<NearbyPlacesResponse>(
+    "/places/nearby",
+    {
+      latitude: location.latitude,
+      longitude: location.longitude,
+    },
   );
 }
