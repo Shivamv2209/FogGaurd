@@ -249,6 +249,42 @@ Resources:
             Path: /places/details
             Method: post
 
+
+  # Amazon Polly Speech Function
+  SpeechFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/speech.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
+    Properties:
+      CodeUri: hello-world/
+      Handler: speech.handler
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Timeout: 20
+      MemorySize: 256
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: "*"
+      Events:
+        SynthesizeSpeech:
+          Type: Api
+          Properties:
+            Path: /speech/synthesize
+            Method: post
+
+
 Outputs:
 
   ApiBaseUrl:
@@ -291,3 +327,7 @@ Outputs:
   PlaceDetailsEndpoint:
     Description: Google Place details endpoint
     Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/places/details"
+
+  SpeechEndpoint:
+    Description: Amazon Polly speech synthesis endpoint
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/speech/synthesize"

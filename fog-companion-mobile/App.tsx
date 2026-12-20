@@ -107,7 +107,7 @@ export default function App() {
         />
       )}
       {screen === "journey" && (
-        <JourneyScreen t={t} onBack={() => setScreen("dashboard")} />
+        <JourneyScreen t={t} language={language} onBack={() => setScreen("dashboard")} />
       )}
     </SafeAreaView>
   );
