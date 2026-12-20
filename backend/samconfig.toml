@@ -15,10 +15,13 @@ lint = true
 [default.deploy.parameters]
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
-resolve_s3 = true
+s3_bucket = "fogguard-sam-artifacts-773435637904-ap-south-1"
+s3_prefix = "fogguard"
+role_arn = "arn:aws:iam::773435637904:role/FogGuardCloudFormationRole"
 
 [default.package.parameters]
-resolve_s3 = true
+s3_bucket = "fogguard-sam-artifacts-773435637904-ap-south-1"
+s3_prefix = "fogguard"
 
 [default.sync.parameters]
 watch = true

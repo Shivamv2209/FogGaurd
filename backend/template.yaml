@@ -144,9 +144,19 @@ Resources:
   
   RoutePlanFunction:
     Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handlers/routePlan.ts
+        Target: node22
+        Format: cjs
+        Bundle: true
+        Minify: false
+        Sourcemap: true
     Properties:
       CodeUri: hello-world/
-      Handler: src/handlers/routePlan.handler
+      Handler: routePlan.handler
       Runtime: nodejs22.x
       Architectures:
         - arm64

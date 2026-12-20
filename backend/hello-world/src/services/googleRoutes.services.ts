@@ -113,7 +113,7 @@ export async function getDrivingRoute(
     routingPreference: "TRAFFIC_AWARE",
     departureTime: input.departureTime.toISOString(),
     computeAlternativeRoutes: false,
-    polylineQuality: "HIGH",
+    polylineQuality: "HIGH_QUALITY",
     polylineEncoding: "ENCODED_POLYLINE",
   };
 
@@ -135,10 +135,17 @@ export async function getDrivingRoute(
   });
 
   if (!response.ok) {
-    throw new Error(
-      `Google Routes API request failed with status ${response.status}`,
-    );
-  }
+  const errorBody = await response.text();
+
+  console.error("Google Routes API error:", {
+    status: response.status,
+    body: errorBody,
+  });
+
+  throw new Error(
+    `Google Routes API request failed with status ${response.status}`
+  );
+}
 
   const rawResponse: unknown = await response.json();
   const result = parseGoogleResponse(rawResponse);
